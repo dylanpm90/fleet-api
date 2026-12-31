@@ -47,8 +47,17 @@ jobs:
         with:
           name: fleet-api-jar
           path: target/fleet-api-0.0.1-SNAPSHOT.jar
+
   # Wed TODO 4a: in deploy, a step "Start the app (simulated deployment)" that runs:
   #   nohup java -jar target/fleet-api-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+      - name: Check out the code
+        uses: actions/checkout@v5
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
       - name: Start the app (simulated deployment)
         run: nohup java -jar target/fleet-api-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
   # Wed TODO 4b: a step "Smoke test" that runs (run: | for several lines):
