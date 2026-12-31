@@ -32,15 +32,37 @@ jobs:
         run: mvn -B test
   # Wed TODO 3a: a second job named deploy, at the same level as test:, with needs: test
   #   and runs-on: ubuntu-latest, then steps:.
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
   # Wed TODO 3b: in deploy, the same checkout and JDK 21 steps as in test, then a step
   #   "Package the JAR" that runs: mvn -B package -DskipTests
+      - name: Package the JAR
+        run: mvn -B package -DskipTests
   # Wed TODO 3c: a step "Save the JAR as an artifact" that uses actions/upload-artifact@v6 with
   #   name: fleet-api-jar and path: target/fleet-api-0.0.1-SNAPSHOT.jar
-
+      - name: Save the JAR as an artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: fleet-api-jar
+          path: target/fleet-api-0.0.1-SNAPSHOT.jar
   # Wed TODO 4a: in deploy, a step "Start the app (simulated deployment)" that runs:
   #   nohup java -jar target/fleet-api-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+      - name: Start the app (simulated deployment)
+        run: nohup java -jar target/fleet-api-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
   # Wed TODO 4b: a step "Smoke test" that runs (run: | for several lines):
   #   curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://localhost:8080/actuator/health
   #   curl --fail --silent --show-error http://localhost:8080/vehicles/T-301
   #   with an echo after each curl, and echo "Smoke test passed" at the end.
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://localhost:8080/actuator/health
+          echo
+          curl --fail --silent --show-error http://localhost:8080/vehicles/T-301
+          echo
+          echo "Smoke test passed"
   # Wed TODO 4c (if ahead): a step "Show the app log" with if: failure() that runs: cat app.log
+      - name: Show the app log
+        if: failure()
+        run: cat app.log
