@@ -21,9 +21,15 @@ jobs:
 
       # Wed TODO 1: a step named "Set up JDK 21" that uses actions/setup-java@v5 with
       #   distribution: corretto, java-version: '21' (in quotes) and cache: maven.
-
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
       # Wed TODO 2: a step named "Run the Maven test suite" that runs: mvn -B test
-
+      - name: Run the Maven test suite
+        run: mvn -B test
   # Wed TODO 3a: a second job named deploy, at the same level as test:, with needs: test
   #   and runs-on: ubuntu-latest, then steps:.
   # Wed TODO 3b: in deploy, the same checkout and JDK 21 steps as in test, then a step
